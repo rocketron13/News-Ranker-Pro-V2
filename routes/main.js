@@ -8,14 +8,17 @@ router.get('/', async (req, res) => {
       username,
       score: req?.session?.user?.score,
       rank: req?.session?.user?.rank,
-      total: req?.session?.user?.total
+      total: req?.session?.user?.total,
+      currentStreak: req?.session?.user?.currentStreak
     })
   } catch (e) {
     return res.status(500).render('error', {
       error: e.message || String(e),
       status: 500,
       score: req?.session?.score,
-      rank: req?.session?.rank
+      rank: req?.session?.rank,
+      total: req?.session?.user?.total,
+      currentStreak: req?.session?.user?.currentStreak
     });
   }
 });

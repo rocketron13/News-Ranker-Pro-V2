@@ -9,7 +9,7 @@
 
   {{#if summary}}
   <h2>Points earned: <span class="masked-text">{{scoreEarned}}</span></h2>
-  <h2 class="masked-text">{{message}}</h2>
+  <!-- <h2 class="masked-text">{{message}}</h2> -->
   {{/if}}
 
   <blockquote id="headline" data-id="{{headlineId}}">{{headline.text}}</blockquote>
@@ -55,13 +55,12 @@
 
 
 <script>
-  // Optional headline word effect
   const headlineEl = document.getElementById('headline');
   const text = headlineEl.textContent.trim();
   headlineEl.innerHTML = '';
-  headlineEl.innerHTML += `<span class="word">"</span> `;
   text.split(' ').forEach((word, i) => {
-    headlineEl.innerHTML += `<span class="word">${word}</span>`;
+    if (i === 0) headlineEl.innerHTML += `<span class="word">"${word}</span>`;
+    else headlineEl.innerHTML += `<span class="word">${word}</span>`;
     if (i < text.split(' ').length - 1) headlineEl.innerHTML += '&nbsp;';
   });
   headlineEl.innerHTML += `<span class="word"></span><span class="word">"</span>`;
@@ -74,9 +73,17 @@
       ['moderately_pro','Moderately Pro'],
       ['strongly_pro','Strongly Pro']
     ];
+    const ranking = [
+      'Strongly anti',
+      'Moderately anti',
+      'Neutral',
+      'Moderately pro',
+      'Strongly pro'
+    ];
 
     const list = document.getElementById('resultsList');
-    const html = order.map(([key, label]) => {
+
+    const html = order.map(([key, label], index) => {
       const count = summary[key] || 0;
       const total = Object.values(summary).reduce((a,b)=>a+b,0) || 1;
       const pct = Math.round((count*100)/total);
@@ -85,7 +92,7 @@
           <div class="results-bar">
             <div class="results-fill" style="width:${pct}%;"></div>
           </div>
-          <span class="results-label">${pct}% (${count})</span>
+          <span class="results-label">${ranking[index]}: ${pct}% (${count})</span>
         </div>
 
       `;

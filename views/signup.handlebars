@@ -16,27 +16,75 @@
   </div>
 
   <div class="inputGroup">
-    <label for="usernameInput">Username:</label>
+    <label id="usernameLabel" for="usernameInput">Username:</label>
     <input id="usernameInput" name="username" type="text" value="{{user.username}}" placeholder="Enter username...">
   </div>
 
   <div class="inputGroup">
-    <label for="emailInput">Email:</label>
+    <label id="emailLabel" for="emailInput">Email:</label>
     <input id="emailInput" name="email" type="text" value="{{user.email}}" placeholder="Enter email...">
   </div>
 
+<div class="inputGroup">
+  <label id="passwordLabel" for="passwordInput">Password:</label>
+
+  <div class="passwordWrapper">
+    <input id="passwordInput" name="password" type="password" placeholder="Enter password...">
+    <button type="button" class="togglePassword" data-target="passwordInput" aria-label="Show password">
+      <!-- Eye (visible) icon we found online -->
+      <svg class="icon-eye" viewBox="0 0 24 24">
+        <path d="M12 5C7 5 2.73 8.11 1 12c1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7zm0 12a5 5 0 110-10 5 5 0 010 10z"/>
+      </svg>
+
+      <!-- Eye-off (hidden) icon we found online -->
+      <svg class="icon-eye-off" viewBox="0 0 24 24">
+        <path d="M2 5.27L3.28 4 20 20.72 18.73 22l-3.11-3.11A10.94 10.94 0 0112 19c-5 0-9.27-3.11-11-7a10.77 10.77 0 013.1-4.36L2 5.27zM12 7a5 5 0 014.9 6.1l-1.59-1.59A3 3 0 0012 9c-.35 0-.69.06-1 .17L9.2 7.37A4.91 4.91 0 0112 7zm0 10a5 5 0 01-4.65-3.19l1.59-1.59A3 3 0 0012 15c.35 0 .69-.06 1-.17l1.8 1.8A4.91 4.91 0 0112 17z"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+
+<div class="inputGroup">
+  <label id="confirmPasswordLabel" for="confirmPasswordInput">Confirm Password:</label>
+
+  <div class="passwordWrapper">
+    <input id="confirmPasswordInput" name="confirmPassword" type="password" placeholder="Confirm password...">
+    <button type="button" class="togglePassword" data-target="confirmPasswordInput" aria-label="Show password">
+      <!-- Eye (visible) icon -->
+      <svg class="icon-eye" viewBox="0 0 24 24">
+        <path d="M12 5C7 5 2.73 8.11 1 12c1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7zm0 12a5 5 0 110-10 5 5 0 010 10z"/>
+      </svg>
+
+      <!-- Eye-off (hidden) icon -->
+      <svg class="icon-eye-off" viewBox="0 0 24 24">
+        <path d="M2 5.27L3.28 4 20 20.72 18.73 22l-3.11-3.11A10.94 10.94 0 0112 19c-5 0-9.27-3.11-11-7a10.77 10.77 0 013.1-4.36L2 5.27zM12 7a5 5 0 014.9 6.1l-1.59-1.59A3 3 0 0012 9c-.35 0-.69.06-1 .17L9.2 7.37A4.91 4.91 0 0112 7zm0 10a5 5 0 01-4.65-3.19l1.59-1.59A3 3 0 0012 15c.35 0 .69-.06 1-.17l1.8 1.8A4.91 4.91 0 0112 17z"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+
+<!--
   <div class="inputGroup">
     <label for="passwordInput">Password:</label>
     <input id="passwordInput" name="password" type="password" placeholder="Enter password...">
+    <button type="button" class="togglePassword" data-target="passwordInput">👁️</button>
   </div>
 
   <div class="inputGroup">
     <label for="confirmPasswordInput">Confirm Password:</label>
     <input id="confirmPasswordInput" name="confirmPassword" type="password" placeholder="Confirm password...">
+    <button type="button" class="togglePassword" data-target="confirmPasswordInput">👁️</button>
+  </div>
+-->
+
+  <div id="authenticationButtons">
+    <button id="signUpButton" type="submit">Sign Up</button>
+    <a href="/login" class="btn">Already have an account? Log in</a>
   </div>
 
-  <button id="signUpButton" type="submit">Sign Up</button>
-  <a href="/login" class="btn">Already have an account? Log in</a>
+
 </form>
 
 <ul id='signup-errors' class="error-list">
@@ -53,4 +101,23 @@
   <div id="usernameMsg"></div>
 </section>
 
-<script src="/public/js/user.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const toggles = document.querySelectorAll(".togglePassword");
+
+    toggles.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.target);
+        const isPassword = input.type === "password";
+
+        input.type = isPassword ? "text" : "password";
+
+        // Toggle the icon class
+        btn.classList.toggle("showing", isPassword);
+
+        // Update screen reader label
+        btn.setAttribute("aria-label", isPassword ? "Hide password" : "Show password");
+      });
+    });
+  });
+</script>

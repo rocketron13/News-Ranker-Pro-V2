@@ -123,10 +123,35 @@ async function rateHeadline(playerId, headlineId, ratingValue) {
       stance_chosen: stance,            // valid enum
       created_at: new Date()
     })
-    .select()
+    .eq('topic_id', topicId)
     .single();
 
-  if (ratingError) throw ratingError;
+  // 2) Fetch the "correct rating" for the headline from supabase
+  const { data: headlineData, error: headlineError } = await sb
+    .from('headlines')
+    .select('seed_stance')
+    .eq('id', headlineId)
+    .single();
+  if (headlineError) throw headlineError;
+
+  // 3) Determine the the user "correctly" rated the headline -> if so, increment their "correct_ratings" field
+  console.log("HEADLINE seed-stance: " + headlineData.seed_stance);
+  console.log("User ranked: " + stance);
+  if (headlineData.seed_stance === stance) {
+    console.log("User guessed correctly!");
+    // Increment correct_ratings
+    const { error: rpcError } = await sb.rpc(
+      'increment_correct_ratings',
+      { player_id: playerId }
+    );
+    if (rpcError) throw rpcError;
+    
+    // Updated the user's streak
+    await incrementStreak(playerId);
+  } else {
+    // Incorrect guess!
+    await resetStreak(playerId);
+  }
 
   return ratingData;
 }
@@ -292,6 +317,44 @@ async function getHeadlineRatingsSummary(headlineId) {
 }
 
 
+async function incrementStreak(playerId) {
+  playerId = helpers.checkId(playerId);
+
+  // 1) Fetch current streaks
+  const {data: player, error: fetchError} = await sb
+    .from('players')
+    .select('current_streak, best_streak')
+    .eq('id', playerId)
+    .single();
+  if (fetchError) throw fetchError;
+
+  // 2) Update the streaks
+  const newCurrent = player.current_streak + 1;
+  const newBest = Math.max(player.best_streak, newCurrent);
+
+  // 3) Store them in supabase
+  const {error: updateError} = await sb
+    .from('players')
+    .update({
+      current_streak: newCurrent,
+      best_streak: newBest
+    })
+    .eq('id', playerId);
+
+  if (updateError) throw updateError;
+}
+
+
+async function resetStreak(playerId) {
+  const {error} = await sb
+    .from('players')
+    .update({current_streak: 0})
+    .eq('id', playerId);
+  
+  if (error) throw error;
+}
+
+
 
 
 export default {
@@ -300,6 +363,7 @@ export default {
   rateHeadline,
   calculateScore,
   getHeadlineById,
-  getHeadlineRatingsSummary
+  getHeadlineRatingsSummary,
+  incrementStreak
 }
 

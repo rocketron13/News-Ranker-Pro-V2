@@ -1,0 +1,86 @@
+{{> topBanner}}
+
+<section id="profilePage" class="card">
+
+  <h1>Welcome, <span class="highlighted-name">{{username}}</span>!</h1>
+
+  <!-- User Stats Overview -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <h2>Accuracy</h2>
+      <h2 class="big-number">{{accuracy.accuracy}}%</h2>
+      <p class="muted">({{accuracy.correct}} / {{accuracy.total}})</p>
+    </div>
+
+    <div class="stat-card">
+      <h2>Current Daily Streak</h2>
+      <h2 class="big-number">{{streaks.current}}</h2>
+      <p class="muted">days</p>
+    </div>
+
+    <div class="stat-card">
+      <h2>Longest Daily Streak</h2>
+      <h2 class="big-number">{{streaks.longest}}</h2>
+      <p class="muted">days</p>
+    </div>
+
+    <div class="stat-card">
+      <h2>Percentile</h2>
+      <h2 class="big-number">{{percentile}}%</h2>
+      <p class="muted">Top rank</p>
+    </div>
+
+    <div class="stat-card">
+      <h2>Longest Correct Guess Streak</h2>
+      <h2 class="big-number">{{bestGuessStreak}}</h2>
+      <p class="muted">correct guesses</p>
+    </div>
+
+  </div>
+
+  <div class="test">
+  <!-- Stances Breakdown -->
+  <div class="subsection" id="stances">
+    <h2>Your Stances</h2>
+    <ul class="breakdown-list">
+      {{#each stance}}
+        <li>
+          <span class="label">{{stance}}</span>
+          <div class="bar">
+            <div class="bar-fill" style="width: {{percent}}%"></div>
+          </div>
+          <span class="percent">{{percent}}%</span>
+        </li>
+      {{/each}}
+    </ul>
+  </div>
+
+  <!-- Activity by Topic -->
+  <div class="subsection" id="activity">
+    <h2>Activity by Topic</h2>
+    <ul class="topic-list">
+      <li><span>Illegal Immigration:</span> <strong>{{mostActiveIllegalImmigration}}</strong> ratings</li>
+      <li><span>Police:</span> <strong>{{mostActivePolice}}</strong> ratings</li>
+      <li><span>Universal Healthcare:</span> <strong>{{mostActiveUniversalHealthcare}}</strong> ratings</li>
+    </ul>
+  </div>
+  </div>
+
+  <!-- Quick Topic Links
+  <div class="subsection">
+    <h2>Jump to a Topic</h2>
+    <form method="GET" action="/headlines" class="topic-button-grid">
+
+      <button name="topicId" value="6accd6ce-107a-4e17-aa7f-9936a49ab4d1">Illegal Immigration</button>
+
+      <button name="topicId" value="db8309b3-62ed-4a48-8cf6-f6d3703da23c">Police</button>
+
+      <button name="topicId" value="04da5c81-c8e4-4f89-b2d9-545d5101c9b7">Universal Healthcare</button>
+
+    </form>
+  </div>
+  -->
+
+</section>
+

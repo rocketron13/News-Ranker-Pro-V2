@@ -1,16 +1,20 @@
 import express from 'express';
 import userData from '../data/users.js';
 import helpers from '../data/helpers.js';
-import bcrypt from 'bcrypt';
+import {signAuthToken} from '../utils/jwt.js';
 import xss from 'xss';
 const router = express.Router();
 
 router
   .route('/login')
   .get(async (req, res) => {
+    console.log("IN GET LOGIN")
+    console.log(req.session.user)
+    if (req.session.user) return res.render('main');
     return res.render('login');
   })
   .post(async (req, res) => {
+    if (req.session.user) return res.render('main');
     try {
       // Validate input
       let errors = [];
@@ -34,11 +38,12 @@ router
           errors: errors,
           hasErrors: true,
           score: req?.session?.score,
-          rank: req?.session?.rank
+          rank: req?.session?.rank,
+          currentStreak: req?.session?.user?.currentStreak
         });
       }
 
-      // Attempt to login
+      // Attempt to login with Supabase
       let session;
       try {
         session = await userData.login(user.email, user.password);
@@ -48,10 +53,12 @@ router
           errors: ["Invalid login credentials."],
           hasErrors: true,
           score: req?.session?.score,
-          rank: req?.session?.rank
+          rank: req?.session?.rank,
+          currentStreak: req?.session?.user?.currentStreak
         });
       }
 
+      //const userId = session.user.id;
       // Fetch username from 'players' table
       const player = await userData.getUserById(session.user.id);
       // Fetch 'rank' and 'total players'
@@ -66,7 +73,8 @@ router
         rank,
         total,
         accessToken: session.access_token, /* Used to authenticate a user's requests */
-        refreshToken: session.refresh_token /* Used to get a new access_token when it expires */
+        refreshToken: session.refresh_token, /* Used to get a new access_token when it expires */
+        currentStreak: player.current_streak
       }
       return res.redirect('/main');
     } catch (err) {
@@ -79,6 +87,7 @@ router
 router
   .route('/signup')
   .get(async (req, res) => {
+    if (req.session.user) return res.render('main');
     try {
       return res.render('signup');
     } catch (e) {
@@ -86,11 +95,14 @@ router
         error: e.message || String(e),
         status: 500,
         score: req?.session?.score,
-        rank: req?.session?.rank
+        rank: req?.session?.rank,
+        currentStreak: req?.session?.user?.currentStreak
       });
     }
   })
   .post(async (req, res) => {
+    if (req.session.user) return res.render('main');
+    console.log("IN SIGNUP")
     // Validate input
     let errors = [];
     let user = {
@@ -129,9 +141,14 @@ router
     try {
       user.confirmPassword = helpers.checkPassword(user.confirmPassword);
     } catch (e) {
-      errors.push(e.message || String(e));
+      console.log(`Confirm password invalid`)
+      //errors.push(e.message || String(e));
     }
-    if (user.password != user.confirmPassword) errors.push("Password and confirm password must match.");
+    if (user.password != user.confirmPassword) {
+      if (errors.length < 1) {
+        errors.push("Password and confirm password must match.");
+      }
+    }
     // If errors with the input, cancel the submission
     if (errors.length > 0) {
       return res.status(400).render('signup', {
@@ -139,21 +156,26 @@ router
         errors: errors,
         hasErrors: true,
         score: req?.session?.score,
-        rank: req?.session?.rank
+        rank: req?.session?.rank,
+        currentStreak: req?.session?.user?.currentStreak
       });
     }
 
     // Register the user
     try {
+      console.log("Submitting signup to back end")
       await userData.registerUser(user.email, user.password, user.username, user.firstName, user.lastName);
+      console.log("Successful login!")
       return res.redirect('/login');
     } catch (err) {
+      errors.push(err.message);
       return res.status(500).render('signup', {
         user: user,
         errors: errors,
         hasErrors: true,
         score: req?.session?.score,
-        rank: req?.session?.rank
+        rank: req?.session?.rank,
+        currentStreak: req?.session?.user?.currentStreak
       });
     }
 });
@@ -162,8 +184,9 @@ router
 router
   .route('/logout')
   .get(async (req, res) => {
+    if (!req.session.user) return res.redirect('/main');
     req.session.destroy();
-    return res.redirect('/');
+    return res.redirect('/login');
 });
 
 export default router;

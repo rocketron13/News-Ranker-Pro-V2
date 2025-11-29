@@ -13,14 +13,37 @@
     <div class="user-stats">
       <span id="userRank">Rank: {{rank}} / {{total}}</span>
       <span id="userScore">Score: {{score}}</span>
+      <span id="userScore">Current Streak: {{currentStreak}}</span>
     </div>
     {{/if}}
+
   </div>
 
   <div class="banner-actions">
-    <form action="/logout" method="get" style="display:inline;">
-      <button type="submit" class="banner-btn">Change User</button>
+  
+    {{#if username}}
+    <form id="logoutForm" action="/logout" method="get" style="display:none;">
     </form>
+    <button type="submit" form="logoutForm" class="banner-btn">Logout</button>
+    {{#if isProfilePage}}
+    <form action="/main" method="get" style="display:inline;">
+      <button type="submit" id="mainMenuBtn" class="banner-btn">Main Menu</button>
+    </form>
+    {{else}}
+    <form action="/profile" method="get" style="display:inline;">
+      <button type="submit" class="banner-btn">Profile Page</button>
+    </form>
+    {{/if}}
+    {{#if isLeaderboardsPage}}
+    <form action="/main" method="get" style="display:inline;">
+      <button type="submit" id="mainMenuBtn" class="banner-btn">Main Menu</button>
+    </form>
+    {{else}}
+    <form action="/leaderboard" method="get" style="display:inline;">
+      <button type="submit" class="banner-btn">Leaderboard</button>
+    </form>
+    {{/if}}
+    {{/if}}
     <!-- Game Info uses same GET form pattern as other buttons with a swithc condition to show Main Menu button vs Game Info button -->
     {{#if isInfoPage}}
     <form action="/main" method="get" style="display:inline;">
@@ -32,5 +55,37 @@
       Game Info
     </button>
     {{/if}}
+    
+    <!-- Theme toggle switch -->
+    <div class="theme-switch">
+      <input type="checkbox" id="themeToggle" />
+      <label class="switch-label" for="themeToggle">
+        <span class="switch-text dark">Dark</span>
+        <span class="switch-inner"></span>
+        <span class="switch-text lighttext">Light</span>
+      </label>
+    </div>
+
   </div>
+
 </div>
+
+<script>
+  const toggle = document.getElementById("themeToggle");
+
+  // Load saved preference
+  if (localStorage.getItem("theme") === "light") {
+    document.documentElement.classList.add("light");
+    toggle.checked = true;
+  }
+
+  toggle.addEventListener("change", () => {
+    if (toggle.checked) {
+      document.documentElement.classList.add("light");
+      localStorage.setItem("theme", "light");
+    } else {
+      document.documentElement.classList.remove("light");
+      localStorage.setItem("theme", "dark");
+    }
+  });
+</script>

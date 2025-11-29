@@ -1,0 +1,52 @@
+{{> topBanner}}
+
+<section class="card" id="leaderboardPage">
+
+  <div class="leaderboard-top">
+    <h1>Leaderboard</h1>
+    
+    <!-- Header row -->
+    <div class="leaderboard-header">
+      <span class="rank rank-title">Rank</span>
+      <span class="username username-title">Username</span>
+      <span class="score score-title">Score</span>
+    </div>
+  </div>
+
+  <!-- Top 10 players -->
+  <ol class="leaderboard-list">
+    {{#each topPlayers}}
+    <li class="leaderboard-item {{#if this.highlight}} highlight {{/if}}">
+      <span class="rank">#{{this.rank}}</span>
+      <span class="username">{{this.username}}</span>
+      <span class="score">{{this.score}}</span>
+    </li>
+    {{/each}}
+  </ol>
+
+  <!-- Display current player below if they're not in the top 10 -->
+  {{#unless isCurrentUserInTop10}}
+    {{#if username}}
+    <!--
+      <p class="current-user">
+        #{{rank}} - {{username}}: {{score}}
+      </p>
+    -->
+    <div class="user-info">
+        <h2 class="current-user">
+          Your stats:
+        </h2>
+        <h2 class="current-user">
+          Rank: {{rank}}
+        </h2>
+        <h2 class="current-user">
+          Username: {{username}}
+        </h2>
+        <h2 class="current-user">
+          Score: {{score}}
+        </h2>
+    </div>
+    {{/if}}
+  {{/unless}}
+
+</section>

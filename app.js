@@ -77,6 +77,25 @@ app.use('/main', (req, res, next) => {
   else return res.redirect('login');
 })
 
+/* GET /profile */
+app.use('/profile', (req, res, next) => {
+  if (req.session.user) next();
+  else return res.redirect('login');
+})
+
+/*
+app.use('/headlines', (req, res, next) => {
+  if (req.session.user) next();
+  else return res.redirect('login');
+})
+/*
+
+/* GET /leaderboards */
+app.use('/leaderboard', (req, res, next) => {
+  if (req.session.user) next();
+  else return res.redirect('login');
+})
+
 // Routes
 
 routes(app);

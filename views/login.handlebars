@@ -6,7 +6,7 @@
 <form class="authenticationForm" id="loginForm" action="/login" method="POST">
 
   <div class="inputGroup">
-    <label for="emailInput">Email:</label>
+    <label id="loginEmailLabel" for="emailInput">Email:</label>
     <input id="emailInput" name="email" type="text" value="{{user.email}}" placeholder="Enter email...">
   </div>
 
@@ -15,8 +15,10 @@
     <input id="passwordInput" name="password" type="password" placeholder="Enter password...">
   </div>
 
-  <button id="loginButton" type="submit">Login</button>
-  <a href="/signup" class="btn">Don't have an account? Sign up</a>
+  <div id="authenticationButtons">
+    <button id="loginButton" type="submit">Login</button>
+    <a href="/signup" class="btn">Don't have an account? Sign up</a>
+  </div>
 </form>
 
 

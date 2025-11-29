@@ -9,6 +9,7 @@ router
   .route('/')
   .get(async (req, res) => {
     try {
+      if (!req.session.user) return res.redirect('/login');
       const topicTitle = helpers.checkString(req.query.topic, 'topics');
       const headline = await headlineData.getUnratedHeadline(req.session.user.id, topicTitle);
 
@@ -19,7 +20,8 @@ router
           topic: topicTitle,
           score: req?.session?.user?.score,
           rank: req?.session?.user?.rank,
-          total: req?.session?.user?.total
+          total: req?.session?.user?.total,
+          currentStreak: req?.session?.user?.currentStreak
         })
       }
 
@@ -29,7 +31,8 @@ router
         headline: headline,
         score: req?.session?.user?.score,
         rank: req?.session?.user?.rank,
-        total: req?.session?.user?.total
+        total: req?.session?.user?.total,
+        currentStreak: req?.session?.user?.currentStreak
       });
     } catch (e) {
       console.error(e);
@@ -38,7 +41,8 @@ router
         status: 500,
         score: req?.session?.user?.score,
         rank: req?.session?.user?.rank,
-        total: req?.session?.user?.total
+        total: req?.session?.user?.total,
+        currentStreak: req?.session?.user?.currentStreak
       });
     }
 });
@@ -48,6 +52,7 @@ router
   .post(async (req, res) => {
     /* Submit user ratings! */
     try {
+      if (!req.session.user) return res.redirect('/login');
       // Validate input
       const topicTitle = helpers.checkString(req.body.topic, 'topic');
       const headlineId = helpers.checkId(req.body.headlineId);
@@ -78,6 +83,7 @@ router
       req.session.user.score = player.score;
       req.session.user.rank = rank;
       req.session.user.total = total;
+      req.session.user.currentStreak = player.current_streak;
       console.log("NEW REQ SESSION:", req.session.user);
 
       return res.render('headline', {
@@ -89,7 +95,8 @@ router
         rank: req?.session?.user?.rank,
         total: req?.session?.user?.total,
         message,
-        scoreEarned: score
+        scoreEarned: score,
+        currentStreak: req?.session?.user?.currentStreak
       });
     } catch (e) {
       console.error(e);
@@ -98,7 +105,8 @@ router
         status: 500,
         score: req?.session?.user?.score,
         rank: req?.session?.user?.rank,
-        total: req?.session?.user?.total
+        total: req?.session?.user?.total,
+        currentStreak: req?.session?.user?.currentStreak
       });
     }
 });
